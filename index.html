@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Компьютер</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=VT323&display=swap');
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #000;
+            color: #00ff80;
+            font-family: 'VT323', monospace;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .computer {
+            background-color: #000;
+            border: 2px solid #00ff80;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 0 20px rgba(0, 255, 128, 0.5);
+            text-align: center;
+            max-width: 90%;
+        }
+
+        .screen {
+            background-color: #000;
+            border: 2px solid #00ff80;
+            border-radius: 5px;
+            padding: 15px;
+            margin-bottom: 20px;
+            min-height: 300px;
+            overflow-y: auto;
+            box-shadow: inset 0 0 10px rgba(0, 255, 128, 0.3);
+        }
+
+        .terminal {
+            font-size: 1.2rem;
+            line-height: 1.5;
+            text-shadow: 0 0 5px #00ff80;
+        }
+
+        .prompt {
+            color: #00ff80;
+        }
+
+        .input-field {
+            background-color: #000;
+            border: 1px solid #00ff80;
+            color: #00ff80;
+            font-family: 'VT323', monospace;
+            font-size: 1.2rem;
+            padding: 5px;
+            width: 200px;
+            margin-top: 10px;
+        }
+
+        .input-field:focus {
+            outline: none;
+            box-shadow: 0 0 10px rgba(0, 255, 128, 0.5);
+        }
+
+        .status {
+            margin-top: 10px;
+            font-size: 1.1rem;
+        }
+
+        .success {
+            color: #00ff80;
+        }
+
+        .error {
+            color: #ff0000;
+        }
+
+        #cursor {
+            display: inline-block;
+            background-color: #00ff80;
+            width: 10px;
+            height: 1.2rem;
+            animation: blink 1s step-end infinite;
+            margin-left: 5px;
+        }
+
+        @keyframes blink {
+            50% { background-color: transparent; }
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="computer">
+        <div class="screen">
+            <div class="terminal" id="terminal">
+                <div id="output"></div>
+                <div id="input-section">
+                    <span class="prompt">user@computer:~$ </span>
+                    <input type="text" class="input-field" id="input" autocomplete="off" autofocus>
+                    <div id="cursor"></div>
+                </div>
+            </div>
+        </div>
+        <div class="status" id="status"></div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const output = document.getElementById('output');
+            const input = document.getElementById('input');
+            const status = document.getElementById('status');
+            const terminal = document.getElementById('terminal');
+
+            const correctAnswers = [10, 1, 26, 19, 17];
+            let currentQuestion = 0;
+            let answers = [];
+            
+            const hints = [
+                "0b — это бинарная форма числа.",
+                "подумай, как кодируется ноль в ASCII.",
+                "Сколько букв в английском алфавите?",
+                "буква A — первая, а в году чуть больше 52 недель.",
+                "Это не просто “тринадцать” — это шестнадцатеричная запись.",
+                "вспомни первые несколько простых чисел."
+            ];
+            
+            const questions = [
+                "1. 0b1010 + (2^2 - 2^1) = ?",
+                "2. BIT_STATE_ON / ASCII_ZERO_VAL_REPRESENTATION = ?",
+                "3. COUNT(ALPHA_CHARSET_FULL_RANGE) = ?",
+                "4. CEILING(DAYS_IN_YEAR / WEEKS_IN_YEAR) × CHAR_A_VALUE (1-based) = ?",
+                "5. HEX_TO_DEC_CONVERSION('13') = ?",
+                "6. PRIME_NUMBER_SEQUENCE_INDEX_7 = ?"
+            ];
+
+            // Выводим приветствие
+            output.innerHTML = 'Добро пожаловать в систему.<br>Введите пароль:<br>';
+            input.focus();
+
+            input.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    const userInput = input.value.trim();
+                    input.value = '';
+
+                    if (currentQuestion < correctAnswers.length) {
+                        const userAnswer = parseInt(userInput, 10);
+                        if (userAnswer === correctAnswers[currentQuestion]) {
+                            answers.push(userAnswer);
+                            status.textContent = 'Правильно!';
+                            status.className = 'status success';
+                            
+                            currentQuestion++;
+                            if (currentQuestion < correctAnswers.length) {
+                                output.innerHTML += `<br>${questions[currentQuestion]}<br>💡 Подсказка: ${hints[currentQuestion]}<br>Ответ ${currentQuestion + 1}: `;
+                                input.focus();
+                            } else {
+                                // Все ответы верны
+                                output.innerHTML += '<br>Все ответы верны!<br>';
+                                output.innerHTML += 'Доступ разрешен.<br>';
+                                output.innerHTML += 'Ссылка: <a href="https://t.me/jazz1917" target="_blank">@jazz1917</a><br>';
+                                status.textContent = '';
+                            }
+                        } else {
+                            status.textContent = 'Неверно. Попробуйте снова.';
+                            status.className = 'status error';
+                            input.focus();
+                        }
+                    } else {
+                        // Все вопросы уже заданы
+                        output.innerHTML += '<br>Пароль уже введен.<br>';
+                    }
+                }
+            });
+
+            // Задаем первый вопрос
+            output.innerHTML += `<br>${questions[0]}<br>💡 Подсказка: ${hints[0]}<br>Ответ 1: `;
+        });
+    </script>
+</body>
+</html>
